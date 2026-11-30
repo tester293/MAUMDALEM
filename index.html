@@ -50,11 +50,11 @@
     animation: splashFloatIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .splash-logo-img {
-    width: 140px;           /* 화면에 표시될 로고 가로 크기 (조절 가능) */
-    height: auto;           /* 비율 유지 */
-    object-fit: contain;
-    margin-bottom: 12px;
-    filter: drop-shadow(0 8px 18px rgba(74, 121, 56, 0.12));
+    width: 320px;           /* 로고와 글씨가 적당히 크게 보이도록 가로 크기 확대 */
+    height: 260px;          /* 위아래 빈 여백을 잘라낼 높이 */
+    object-fit: cover;      /* 비율을 유지하면서 위아래 여백 크롭 */
+    object-position: center 49%; /* 이미지 정중앙의 로고·문구 위치 맞추기 */
+    display: block;
   }
   .splash-brand-title {
     font-size: 32px;
@@ -910,14 +910,6 @@ body.dark-mode .theme-choice.selected{
 </head>
 <body class="theme-green">
 
-<div id="splash-screen" role="status" aria-label="마음달램 로딩 중">
-  <div class="splash-inner">
-    <!-- 깃허브 저장소에 업로드된 splash.png 경로 지정 -->
-    <img src="splash.png" alt="마음달램 로코" class="splash-logo-img" />
-    <h1 class="splash-brand-title">마음달램</h1>
-    <p class="splash-brand-sub">마음을 나누어보세요.</p>
-  </div>
-</div>
 
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" viewBox="0 0 1 1" aria-hidden="true" style="position:absolute;overflow:hidden;pointer-events:none"><defs>
   <linearGradient id="art-sage" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7c49a"/><stop offset="1" stop-color="#598666"/></linearGradient>
