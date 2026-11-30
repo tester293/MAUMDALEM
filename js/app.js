@@ -4,40 +4,64 @@
 }
 
         window.onload = async function() {
-            const splashStart = Date.now();
-            lucide.createIcons();
-            const savedTheme = localStorage.getItem('appTheme') || 'green';
-            const savedDarkMode = localStorage.getItem('appDarkMode') === 'true';
-            applyTheme(savedTheme, false);
-            if(savedDarkMode) {
-                document.body.classList.add('dark-mode');
-                document.getElementById('dark-mode-toggle').checked = true;
-            }
+    const splashStart = Date.now();
+    
+    try {
+        lucide.createIcons();
+        const savedTheme = localStorage.getItem('appTheme') || 'green';
+        const savedDarkMode = localStorage.getItem('appDarkMode') === 'true';
+        applyTheme(savedTheme, false);
+        if(savedDarkMode) {
+            document.body.classList.add('dark-mode');
+            const darkToggle = document.getElementById('dark-mode-toggle');
+            if(darkToggle) darkToggle.checked = true;
+        }
 
-            const now=new Date();
-            const topDate=document.getElementById('top-current-date');
-            if(topDate)topDate.textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(now);
-            setRandomComfortQuote();
-            updateAuthUI();
-            initEntryFlow();
+        const now = new Date();
+        const topDate = document.getElementById('top-current-date');
+        if(topDate) topDate.textContent = new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(now);
+        
+        setRandomComfortQuote();
+        updateAuthUI();
+        initEntryFlow();
+
+        // 데이터 로딩 시도 (에러 발생 시 앱이 멈추지 않도록 처리)
+        try {
             const restored = await loadUserData();
-            if (currentUser && !restored) showCloudWarning(cloudLoadError);
-            renderCalendar();
-            renderDiaryList();
-            renderArchiveList();
-            restoreChatHistory();
-            renderMoodReport();
-            updateMyPageStats();
-            fetchRealtimeWeather();
+            if (currentUser && !restored && typeof showCloudWarning === 'function') {
+                showCloudWarning(cloudLoadError);
+            }
+        } catch (err) {
+            console.error("데이터 로드 중 오류 발생:", err);
+        }
 
-            // 최소 1.6초간 스플래시 화면을 보여준 뒤 부드럽게 전환
-            const elapsed = Date.now() - splashStart;
-            const remaining = Math.max(0, 1600 - elapsed);
-            setTimeout(hideSplashScreen, remaining);
-        };
+        // 화면 렌더링 함수들 안전하게 실행
+        if (typeof renderCalendar === 'function') renderCalendar();
+        if (typeof renderDiaryList === 'function') renderDiaryList();
+        if (typeof renderArchiveList === 'function') renderArchiveList();
+        if (typeof restoreChatHistory === 'function') restoreChatHistory();
+        if (typeof renderMoodReport === 'function') renderMoodReport();
+        if (typeof updateMyPageStats === 'function') updateMyPageStats();
+        if (typeof fetchRealtimeWeather === 'function') fetchRealtimeWeather();
 
-        // 네트워크 지연 등으로 onload가 늦어져도 최대 4초 후에는 스플래시를 닫음
-        setTimeout(hideSplashScreen, 4000);
+    } catch (e) {
+        console.error("앱 초기화 중 치명적 오류:", e);
+    } finally {
+        // 최소 1.6초간 스플래시 화면을 보여준 뒤 확실하게 닫기
+        const elapsed = Date.now() - splashStart;
+        const remaining = Math.max(0, 1600 - elapsed);
+        setTimeout(hideSplashScreen, remaining);
+    }
+};
+
+// 3초 후에는 무조건 스플래시 화면을 강제로 닫는 최종 안전장치
+setTimeout(() => {
+    const splash = document.getElementById('splash-screen') || document.querySelector('.splash-screen');
+    if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.style.display = 'none', 300);
+    }
+}, 3000);
 
         function openThemeModal() { document.getElementById('theme-modal').classList.remove('hidden'); }
         function closeThemeModal() { document.getElementById('theme-modal').classList.add('hidden'); }
