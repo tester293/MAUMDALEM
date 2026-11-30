@@ -1,7 +1,7 @@
 /* ==========================================================
    6. AI 마음 대화(Gemini 연동·책/음악 추천 카드) & 위로 보관함 모듈
    ========================================================== */
-const CHAT_API_KEY = "";
+const CHAT_API_KEY = "AQ.Ab8RN6L5lnkPfUbLpq3erF7S1AaLZ3XnDfNe5AIS8EmRFDR2Gw";
         const geminiModels = ["gemini-2.5-flash","gemini-2.0-flash"];
         let activeChatAiMessage = "";
         let activeChatAiCards = [];
